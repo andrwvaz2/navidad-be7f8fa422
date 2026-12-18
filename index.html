@@ -13,7 +13,7 @@
 <meta property="og:title" content="¡Feliz Navidad! 🎄">
 <meta property="og:description" content="Tienes una tarjeta de la familia Vázquez González. Toca para abrirla.">
 <!-- Absolute URL: WhatsApp does not resolve relative og:image paths -->
-<meta property="og:image" content="https://andrwvaz2.github.io/navidad-be7f8fa422/preview.jpg">
+<meta property="og:image" content="https://andrwvaz2.github.io/navidad-be7f8fa422/preview.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Foto de la familia Vázquez González junto al árbol de Navidad">
@@ -177,7 +177,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Sleigh bells synthesized with Web Audio. Created only inside the tap handler, so it never autoplays.
-  let audio = null, master = null, muted = false;
+  let audio = null, master = null, muted = false, loopTimer = null, jingle = null;
+  const LOOP_EVERY = 6000; // ms between background jingles
   function playBells() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -228,13 +229,40 @@
     // A soft descending chime on top (G6 E6 D6 C6), audible to ~3.5s.
     [1568, 1319, 1175, 1047].forEach((f, i) => bell(t0 + 0.2 + i * 0.6, f, 0.35, 3));
 
-    setTimeout(() => audio.close(), 4500);
+    // Background loop while reading: a much quieter, shorter shake plus one random chime note.
+    jingle = () => {
+      const t = audio.currentTime + 0.05;
+      for (let k = 0; k < 4; k++) {
+        const fade = 1 - k / 4;
+        shimmer(t + k * 0.32, 0.08 * fade);
+        for (let j = 0; j < 3; j++) {
+          bell(t + k * 0.32 + Math.random() * 0.06, 2400 + Math.random() * 1400, 0.09 * fade, 0.3);
+        }
+      }
+      const notes = [1047, 1175, 1319, 1568, 1760]; // C6 pentatonic, always consonant
+      bell(t + 0.4, notes[Math.floor(Math.random() * notes.length)], 0.15, 2.5);
+    };
+    resumeBells();
   }
+
+  // Stopping clears the scheduler too: a suspended clock plus a running timer would pile up jingles.
+  function pauseBells() {
+    clearInterval(loopTimer);
+    loopTimer = null;
+    if (audio) audio.suspend();
+  }
+  function resumeBells() {
+    if (!audio || muted || loopTimer) return;
+    audio.resume();
+    loopTimer = setInterval(jingle, LOOP_EVERY);
+  }
+  // Don't keep ringing when WhatsApp or the browser is in the background.
+  document.addEventListener('visibilitychange', () => document.hidden ? pauseBells() : resumeBells());
 
   const muteBtn = document.getElementById('mute');
   muteBtn.addEventListener('click', () => {
     muted = !muted;
-    if (master) master.gain.value = muted ? 0 : 0.12;
+    muted ? pauseBells() : resumeBells();
     muteBtn.textContent = muted ? '🔕' : '🔔';
     muteBtn.setAttribute('aria-pressed', String(muted));
     muteBtn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');

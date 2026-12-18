@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1c0f0c">
+<title>¡Feliz Navidad! · Familia Vázquez González</title>
+<meta name="description" content="Una tarjeta de Navidad de la familia Vázquez González.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="¡Feliz Navidad! 🎄">
+<meta property="og:description" content="Tienes una tarjeta de la familia Vázquez González. Toca para abrirla.">
+<!-- Absolute URL: WhatsApp does not resolve relative og:image paths -->
+<meta property="og:image" content="https://andrwvaz2.github.io/navidad-be7f8fa422/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foto de la familia Vázquez González junto al árbol de Navidad">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #1c0f0c;
+    --paper: #fbf5ea;
+    --ink: #3a2418;
+    --red: #a8242c;
+    --red-dark: #7d1a20;
+    --gold: #d9b26a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 30%, #3a1d15 0%, var(--bg) 70%) fixed, var(--bg);
+    color: var(--paper);
+    font-family: Georgia, "Times New Roman", serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+  /* Closed state */
+  .stage {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2rem; padding: 1.5rem;
+    transition: opacity .6s ease;
+  }
+  .envelope {
+    position: relative; width: min(86vw, 380px); aspect-ratio: 3 / 2;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    perspective: 900px; animation: bob 3.2s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .envelope:focus-visible { outline: 3px solid var(--gold); outline-offset: 8px; border-radius: 6px; }
+  .env-back, .env-front, .env-flap, .letter { position: absolute; left: 0; width: 100%; }
+  .env-back { inset: 0; height: 100%; background: var(--red-dark); border-radius: 6px; }
+  .letter {
+    left: 6%; width: 88%; top: 8%; height: 84%;
+    background: var(--paper); border-radius: 4px;
+    transition: transform .8s cubic-bezier(.2,.8,.2,1) .45s;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red); font-size: clamp(1rem, 4.5vw, 1.3rem); font-style: italic;
+  }
+  .env-front {
+    inset: 0; height: 100%; border-radius: 6px;
+    background: linear-gradient(to bottom, #b3262e, var(--red));
+    /* Pocket with a V notch that sits under the closed flap, so the letter stays hidden */
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+  .env-flap {
+    top: 0; height: 62%;
+    background: linear-gradient(to bottom, #c4313a, #9a2129);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .6s ease, z-index 0s .3s;
+    z-index: 2;
+  }
+  .seal {
+    position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%);
+    width: 3.2rem; height: 3.2rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f0d08f, var(--gold) 55%, #a9813f);
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    display: grid; place-items: center; font-size: 1.5rem; z-index: 3;
+    transition: opacity .3s ease;
+  }
+  .envelope.open { animation: none; }
+  .envelope.open .seal { opacity: 0; }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: -1; }
+  .envelope.open .letter { transform: translateY(-55%); }
+  .hint { font-size: 1.05rem; opacity: .85; letter-spacing: .02em; animation: pulse 2.4s ease-in-out infinite; }
+
+  /* Opened card */
+  .card {
+    position: relative; z-index: 2;
+    width: min(92vw, 520px); margin: 0 auto;
+    padding: max(1.25rem, env(safe-area-inset-top)) 0 3rem;
+    opacity: 0; transform: translateY(40px) scale(.96);
+    transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .card.show { opacity: 1; transform: none; }
+  .card-inner {
+    background: var(--paper); color: var(--ink);
+    border-radius: 10px; padding: .75rem .75rem 2rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .card img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .card h1 {
+    color: var(--red); text-align: center; font-weight: normal; font-style: italic;
+    font-size: clamp(1.7rem, 7.5vw, 2.4rem); line-height: 1.15;
+    margin: 1.5rem 1rem 1rem; overflow-wrap: anywhere;
+  }
+  .card p { font-size: clamp(1.05rem, 4.4vw, 1.2rem); line-height: 1.6; text-align: center; margin: 0 1.25rem; }
+  .card .divider { color: var(--gold); text-align: center; margin: 1rem 0; letter-spacing: .6em; }
+  .card .firma { font-style: italic; margin-top: 1.25rem; color: var(--red-dark); }
+
+  .mute {
+    position: fixed; z-index: 4;
+    top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right));
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    border: 1px solid rgba(217,178,106,.6); background: rgba(28,15,12,.7); color: var(--paper);
+    font-size: 1.2rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .mute:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  [hidden] { display: none !important; }
+
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @keyframes pulse { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <section class="stage" id="stage">
+    <button class="envelope" id="envelope" type="button" aria-label="Abrir la tarjeta de Navidad">
+      <span class="env-back"></span>
+      <span class="letter">Feliz Navidad</span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="seal" aria-hidden="true">🎄</span>
+    </button>
+    <p class="hint">Toca el sobre para abrirlo</p>
+  </section>
+
+  <article class="card" id="card" hidden>
+    <div class="card-inner">
+      <img src="foto.jpg" width="1200" height="1610" alt="La familia Vázquez González junto al árbol de Navidad, unos sobre otros, abrazados y sonriendo">
+      <h1>¡Feliz Navidad, <span id="nombre">familia</span>!</h1>
+      <div class="divider" aria-hidden="true">✦ ✦ ✦</div>
+      <p>Como en la foto, nos sostenemos entre todos, y Dios nos sostiene a nosotros. Que el nacimiento de Jesús llene tu hogar de paz esta Navidad. ¡Feliz Navidad!</p>
+      <p class="firma">Con cariño, la familia Vázquez González</p>
+    </div>
+  </article>
+</main>
+
+<button class="mute" id="mute" type="button" aria-pressed="false" aria-label="Silenciar" hidden>🔔</button>
+
+<script>
+  // Recipient name from ?para=, inserted as text only (never HTML) and length-capped.
+  const para = (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40);
+  if (para) {
+    document.getElementById('nombre').textContent = para;
+    document.title = '¡Feliz Navidad, ' + para + '!';
+  }
+
+  // Preload the photo so it is ready when the envelope opens.
+  new Image().src = 'foto.jpg';
+
+  const envelope = document.getElementById('envelope');
+  const stage = document.getElementById('stage');
+  const card = document.getElementById('card');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Sleigh bells synthesized with Web Audio. Created only inside the tap handler, so it never autoplays.
+  let audio = null, master = null, muted = false;
+  function playBells() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = new AC();
+    master = audio.createGain();
+    master.gain.value = 0.12; // low overall volume
+    master.connect(audio.destination);
+    const t0 = audio.currentTime + 0.05;
+
+    // One small bell: inharmonic partials with a fast exponential decay.
+    function bell(t, f, vol, decay) {
+      [1, 2.76, 5.4].forEach((m, i) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine';
+        o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol / (i + 1), t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + decay / (i + 1));
+        o.connect(g).connect(master);
+        o.start(t);
+        o.stop(t + decay + 0.05);
+      });
+    }
+
+    // Shimmer: a short burst of high-passed noise for the "jingle" rattle.
+    const noise = audio.createBuffer(1, audio.sampleRate * 0.15, audio.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    function shimmer(t, vol) {
+      const src = audio.createBufferSource(), hp = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = noise;
+      hp.type = 'highpass';
+      hp.frequency.value = 7000;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      src.connect(hp).connect(g).connect(master);
+      src.start(t);
+    }
+
+    // Sleigh shakes: clusters of jittered bells every ~0.3s, fading out over ~3s.
+    for (let k = 0; k < 10; k++) {
+      const t = t0 + k * 0.3, fade = 1 - k / 10;
+      shimmer(t, 0.25 * fade);
+      for (let j = 0; j < 4; j++) {
+        bell(t + Math.random() * 0.06, 2400 + Math.random() * 1400, 0.18 * fade, 0.35);
+      }
+    }
+    // A soft descending chime on top (G6 E6 D6 C6), audible to ~3.5s.
+    [1568, 1319, 1175, 1047].forEach((f, i) => bell(t0 + 0.2 + i * 0.6, f, 0.35, 3));
+
+    setTimeout(() => audio.close(), 4500);
+  }
+
+  const muteBtn = document.getElementById('mute');
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 0.12;
+    muteBtn.textContent = muted ? '🔕' : '🔔';
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
+  });
+
+  envelope.addEventListener('click', () => {
+    if (envelope.classList.contains('open')) return;
+    envelope.classList.add('open');
+    try { playBells(); } catch (e) { /* sound is optional; never block opening */ }
+    setTimeout(() => { stage.style.opacity = 0; }, reduced ? 0 : 1100);
+    setTimeout(() => {
+      stage.hidden = true;
+      card.hidden = false;
+      muteBtn.hidden = false;
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('show')));
+    }, reduced ? 0 : 1700);
+  }, { once: false });
+
+  // Gentle snow on a canvas.
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let flakes = [], w = 0, h = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(120, w * h / 9000) * (reduced ? 0.3 : 1));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 2.2 + 0.8,
+      s: Math.random() * 0.6 + 0.3,
+      d: Math.random() * Math.PI * 2,
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      f.y += f.s * (reduced ? 0.4 : 1);
+      f.d += 0.01;
+      f.x += Math.sin(f.d) * 0.3;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize);
+  resize();
+  tick();
+</script>
+</body>
+</html>
